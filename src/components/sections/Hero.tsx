@@ -4,7 +4,7 @@ import { useRef } from "react";
 import { motion, useReducedMotion, useScroll, useTransform } from "framer-motion";
 import { ArrowDown, Baby, Languages, UsersRound } from "lucide-react";
 import { useLang } from "@/i18n";
-import { whatsappLink } from "@/config/site";
+import { asset, heroPhoto, whatsappLink } from "@/config/site";
 import { scrollToSection } from "@/lib/scroll";
 import { Button } from "@/components/ui/Button";
 import { WhatsAppIcon } from "@/components/ui/icons";
@@ -129,12 +129,190 @@ export function Hero() {
           </motion.ul>
         </div>
 
-        {/* ── Иллюстрация ── */}
-        <motion.div style={{ y: yNear }} className="relative mx-auto w-full max-w-[22rem] sm:max-w-[28rem] lg:max-w-[34rem]">
-          <HeroIllustration />
-        </motion.div>
+        {/* ── Фото детского сада (или иллюстрация, если фото не задано) ── */}
+        {heroPhoto ? (
+          <motion.div style={{ y: yNear }} className="relative mx-auto w-full max-w-[36rem] lg:max-w-[40rem]">
+            <HeroPhoto />
+          </motion.div>
+        ) : (
+          <motion.div style={{ y: yNear }} className="relative mx-auto w-full max-w-[22rem] sm:max-w-[28rem] lg:max-w-[34rem]">
+            <HeroIllustration />
+          </motion.div>
+        )}
       </div>
     </section>
+  );
+}
+
+/**
+ * Реальное фото в органической рамке + фирменные фигурки вокруг него.
+ * Пропорции фото сохраняются (aspect-ratio из width/height), фото не растягивается.
+ */
+function HeroPhoto() {
+  const { lang } = useLang();
+  const reduce = useReducedMotion();
+  const photo = heroPhoto!;
+  const loop = (duration: number, delay = 0) =>
+    reduce ? { duration: 0 } : { duration, delay, repeat: Infinity, ease: "easeInOut" as const };
+
+  const blocks = [
+    { ch: "Ә", bg: "#FF8066", fg: "#fff", x: "0%", y: "70%", r: -8, d: 0.35 },
+    { ch: "Қ", bg: "#FFD66B", fg: "#253238", x: "14%", y: "75%", r: 6, d: 0.45 },
+    { ch: "Ө", bg: "#ffffff", fg: "#3FAE91", x: "5%", y: "57%", r: -3, d: 0.55 },
+  ];
+
+  return (
+    <div className="relative aspect-[6/5] w-full">
+      {/* Цветные органические подложки за фото */}
+      <motion.div
+        aria-hidden="true"
+        initial={{ scale: 0.85, rotate: -10 }}
+        animate={{ scale: 1, rotate: -4 }}
+        transition={{ type: "spring", stiffness: 120, damping: 16 }}
+        className="absolute top-[12%] right-[1%] left-[7%] aspect-[16/9] rounded-[28%_18%_30%_20%/34%_26%_38%_28%] bg-mint"
+      />
+      <Blob className="absolute -top-[2%] -left-[4%] w-[46%] opacity-90" color="#FFE3DC" variant={2} />
+
+      {/* Радуга над фото */}
+      <motion.svg
+        viewBox="0 0 200 110"
+        aria-hidden="true"
+        className="absolute top-[1%] left-[10%] w-[34%]"
+        initial={{ opacity: 0, y: 20 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: 0.7, ease, delay: 0.15 }}
+      >
+        {[
+          ["#FF8066", 92],
+          ["#FFD66B", 74],
+          ["#65CDB1", 56],
+        ].map(([c, r], i) => (
+          <motion.path
+            key={i}
+            d={`M${100 - (r as number)} 105 A ${r} ${r} 0 0 1 ${100 + (r as number)} 105`}
+            fill="none"
+            stroke={c as string}
+            strokeWidth="16"
+            strokeLinecap="round"
+            initial={{ pathLength: 0 }}
+            animate={{ pathLength: 1 }}
+            transition={{ duration: 0.9, ease, delay: 0.25 + i * 0.12 }}
+          />
+        ))}
+      </motion.svg>
+
+      {/* Само фото: органическая рамка, без искажения пропорций */}
+      <motion.figure
+        initial={{ scale: 0.94, rotate: -2 }}
+        animate={{ scale: 1, rotate: 1.5 }}
+        transition={{ type: "spring", stiffness: 140, damping: 18, delay: 0.05 }}
+        className="absolute top-[15%] right-[4%] left-[4%] overflow-hidden rounded-[22%_14%_24%_16%/30%_22%_34%_24%] border-[5px] border-white bg-mint-soft shadow-pop sm:border-[7px]"
+        style={{ aspectRatio: `${photo.width} / ${photo.height}` }}
+      >
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img
+          src={asset(photo.src)}
+          srcSet={`${asset(photo.thumb)} 800w, ${asset(photo.src)} ${photo.width}w`}
+          sizes="(min-width: 1024px) 38rem, 92vw"
+          alt={photo.alt[lang]}
+          width={photo.width}
+          height={photo.height}
+          loading="eager"
+          fetchPriority="high"
+          decoding="async"
+          className="h-full w-full object-cover"
+        />
+      </motion.figure>
+
+      <div aria-hidden="true">
+        {/* Солнце на углу фото */}
+        <motion.div
+          className="absolute top-[3%] right-[-1%] w-[19%]"
+          initial={{ scale: 0, rotate: -40 }}
+          animate={{ scale: 1, rotate: 0 }}
+          transition={{ type: "spring", stiffness: 200, damping: 12, delay: 0.3 }}
+        >
+          <svg viewBox="0 0 100 100" className="h-full w-full animate-spin-slow">
+            {Array.from({ length: 10 }).map((_, i) => (
+              <rect key={i} x="47" y="2" width="6" height="16" rx="3" fill="#FFD66B" transform={`rotate(${i * 36} 50 50)`} />
+            ))}
+            <circle cx="50" cy="50" r="27" fill="#FFD66B" />
+          </svg>
+          <svg viewBox="0 0 100 100" className="absolute inset-0">
+            <circle cx="41" cy="47" r="3.2" fill="#253238" />
+            <circle cx="59" cy="47" r="3.2" fill="#253238" />
+            <path d="M40 57q10 9 20 0" stroke="#253238" strokeWidth="3.2" fill="none" strokeLinecap="round" />
+            <circle cx="34" cy="56" r="4" fill="#FF8066" opacity=".45" />
+            <circle cx="66" cy="56" r="4" fill="#FF8066" opacity=".45" />
+          </svg>
+        </motion.div>
+
+        {/* Облако у правого края */}
+        <Cloud className="absolute top-[56%] right-[-5%] w-[22%] animate-float-slow drop-shadow-[0_8px_10px_rgba(37,50,56,0.12)]" />
+
+        {/* Кубики с казахскими буквами «приземляются» на край фото */}
+        {blocks.map((b, i) => (
+          <motion.div
+            key={b.ch}
+            className="absolute w-[14%]"
+            style={{ left: b.x, top: b.y }}
+            initial={{ y: -60, opacity: 0, rotate: b.r }}
+            animate={{ y: 0, opacity: 1, rotate: b.r }}
+            transition={{ type: "spring", stiffness: 260, damping: 13, delay: b.d }}
+          >
+            <motion.div
+              className="grid aspect-square place-items-center rounded-[22%] font-display text-[clamp(1.1rem,4.2vw,2.1rem)] font-extrabold shadow-[0_8px_0_-2px_rgba(37,50,56,0.14)]"
+              style={{ background: b.bg, color: b.fg }}
+              animate={reduce ? undefined : { y: [0, -5, 0], scaleY: [1, 1.03, 1] }}
+              transition={loop(3.4 + i * 0.4, i * 0.5)}
+            >
+              {b.ch}
+            </motion.div>
+          </motion.div>
+        ))}
+
+        {/* Мяч: squash & stretch при отскоке */}
+        <div className="absolute right-[14%] bottom-[1%] w-[10%]">
+          <motion.div
+            className="aspect-square origin-bottom"
+            animate={
+              reduce
+                ? undefined
+                : { y: [0, -40, -48, -40, 0, 0], scaleX: [1.18, 0.92, 1, 0.92, 1.18, 1], scaleY: [0.82, 1.1, 1, 1.1, 0.82, 1] }
+            }
+            transition={reduce ? undefined : { duration: 1.6, times: [0, 0.35, 0.5, 0.65, 0.92, 1], repeat: Infinity, ease: "easeInOut", repeatDelay: 0.6 }}
+          >
+            <svg viewBox="0 0 60 60" className="h-full w-full">
+              <circle cx="30" cy="30" r="28" fill="#FF8066" />
+              <path d="M4 26c14 6 38 6 52 0M10 46c12-10 28-10 40 0" stroke="#FFF8EF" strokeWidth="5" fill="none" strokeLinecap="round" />
+            </svg>
+          </motion.div>
+          <motion.div
+            className="mx-auto mt-1 h-[0.4rem] w-[80%] rounded-full bg-ink/15"
+            animate={reduce ? undefined : { scaleX: [1, 0.55, 0.45, 0.55, 1, 1], opacity: [0.9, 0.4, 0.3, 0.4, 0.9, 0.9] }}
+            transition={reduce ? undefined : { duration: 1.6, times: [0, 0.35, 0.5, 0.65, 0.92, 1], repeat: Infinity, ease: "easeInOut", repeatDelay: 0.6 }}
+          />
+        </div>
+
+        {/* Бумажный самолётик по дуге */}
+        <DashedArc className="absolute top-[0%] left-[38%] w-[36%]" />
+        <motion.div
+          className="absolute top-[0%] left-[40%] w-[8%]"
+          animate={reduce ? undefined : { x: ["0%", "160%", "300%"], y: ["120%", "10%", "-10%"], rotate: [-20, -10, 6] }}
+          transition={reduce ? undefined : { duration: 6, repeat: Infinity, repeatType: "mirror", ease: "easeInOut" }}
+        >
+          <svg viewBox="0 0 48 40">
+            <path d="M2 18 46 2 34 38 22 26z" fill="#fff" stroke="#253238" strokeWidth="2.4" strokeLinejoin="round" />
+            <path d="M22 26 46 2 18 22z" fill="#DCF5EE" stroke="#253238" strokeWidth="2.4" strokeLinejoin="round" />
+          </svg>
+        </motion.div>
+
+        <Star className="absolute top-[12%] left-[0%] w-[6%] animate-twinkle" />
+        <Sparkle className="absolute right-[0%] bottom-[24%] w-[4.5%] animate-twinkle [animation-delay:-1.2s]" color="#FF8066" />
+        <Sparkle className="absolute bottom-[4%] left-[44%] w-[3.5%] animate-twinkle [animation-delay:-2s]" color="#253238" />
+        <Spiral className="absolute right-[30%] bottom-[0%] w-[10%] animate-float" color="#FF8066" />
+      </div>
+    </div>
   );
 }
 

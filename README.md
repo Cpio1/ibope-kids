@@ -36,13 +36,16 @@ npm start            # просмотр готовой сборки из out/
 `age: null` — на карточке возраст не выводится. `color`: `"coral" | "mint" | "yellow"`.
 
 ### Фотографии
-1. Скопируйте файлы в `public/images/gallery/` (рекомендуется `.webp`/`.jpg`, около 1600 px по длинной стороне, до ~300 КБ).
-2. Добавьте записи в `galleryPhotos`:
+1. Положите оригинал в папку `photos/` (например `photos/image5.jpeg`). Фото главного экрана — `photos/main-page.jpeg`.
+2. Запустите `node scripts/optimize-photos.mjs` — он создаст сжатые WebP без кадрирования:
+   превью `public/images/gallery/image5-640.webp` и полную версию `image5-1280.webp`.
+3. Добавьте запись в `galleryPhotos` (`src/config/site.ts`):
    ```ts
-   { src: "/images/gallery/01.webp", width: 1600, height: 1200, alt: { kk: "Топ бөлмесі", ru: "Групповая комната" } },
+   { src: "/images/gallery/image5-1280.webp", thumb: "/images/gallery/image5-640.webp",
+     width: 1280, height: 960, alt: { kk: "Топ бөлмесі", ru: "Групповая комната" } },
    ```
-   `width`/`height` — реальные размеры файла (на macOS: «Свойства» файла; или `sips -g pixelWidth -g pixelHeight файл`).
-Пока список пуст, вместо фото показываются нейтральные заглушки «Фото скоро появятся».
+   `width`/`height` — размеры полной версии (скрипт выводит их в консоль). Пропорции фото сохраняются.
+До 4 фото галерея — компактная сетка; больше 4 — автоматически слайдер. Фото главного экрана — `heroPhoto`.
 Используйте только настоящие фотографии iBópe.
 
 ### Документы

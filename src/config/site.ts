@@ -77,23 +77,62 @@ export const groups: Group[] = [
   { name: { kk: "3-топ", ru: "Группа 3" }, age: null, color: "yellow" },
 ];
 
-/* ─────────────────────────────── Галерея ─────────────────────────────── */
+/* ─────────────────────────────── Фотографии ─────────────────────────────── */
 /**
- * 1. Скопируйте фото в public/images/gallery/ (лучше .webp или .jpg, ~1600px по длинной стороне).
- * 2. Добавьте запись в массив ниже. width/height — реальные размеры фото в пикселях:
- *    они нужны, чтобы страница не «прыгала» при загрузке.
+ * Как добавить фото:
+ * 1. Положите оригинал в папку photos/ (например photos/image5.jpeg).
+ * 2. Запустите `node scripts/optimize-photos.mjs` — появятся WebP-версии
+ *    public/images/gallery/image5-640.webp (превью) и image5-1280.webp (полный размер).
+ * 3. Добавьте запись в массив ниже. width/height — размеры полной версии в пикселях:
+ *    по ним сохраняются пропорции, и страница не «прыгает» при загрузке.
  *
- *  { src: "/images/gallery/01.webp", width: 1600, height: 1200,
- *    alt: { kk: "Топ бөлмесі", ru: "Групповая комната" } },
+ *  { src: "/images/gallery/image5-1280.webp", thumb: "/images/gallery/image5-640.webp",
+ *    width: 1280, height: 960, alt: { kk: "...", ru: "..." } },
  *
- * Пока массив пуст — показываются нейтральные заглушки.
+ * Если фото больше, чем помещается в один ряд, галерея автоматически становится слайдером.
  */
-export type GalleryPhoto = { src: string; width: number; height: number; alt: Localized };
+export type Photo = { src: string; thumb: string; width: number; height: number; alt: Localized };
+export type GalleryPhoto = Photo;
 
-export const galleryPhotos: GalleryPhoto[] = [];
+/** Фото на главном экране (photos/main-page.jpeg). null — показывается только иллюстрация. */
+export const heroPhoto: Photo | null = {
+  src: "/images/hero/main-page-1600.webp",
+  thumb: "/images/hero/main-page-800.webp",
+  width: 1600,
+  height: 900,
+  alt: { kk: "iBópe балабақшасының ауласы мен ойын алаңы", ru: "Двор и игровая площадка детского сада iBópe" },
+};
 
-/** Сколько заглушек показывать, пока нет реальных фото. */
-export const galleryPlaceholderCount = 5;
+export const galleryPhotos: GalleryPhoto[] = [
+  {
+    src: "/images/gallery/image3-1280.webp",
+    thumb: "/images/gallery/image3-640.webp",
+    width: 1280,
+    height: 960,
+    alt: { kk: "Ойыншықтары бар ойын бөлмесі", ru: "Игровая комната с игрушками" },
+  },
+  {
+    src: "/images/gallery/image2-1280.webp",
+    thumb: "/images/gallery/image2-640.webp",
+    width: 1280,
+    height: 960,
+    alt: { kk: "Жатын бөлме", ru: "Спальня" },
+  },
+  {
+    src: "/images/gallery/image1-1280.webp",
+    thumb: "/images/gallery/image1-640.webp",
+    width: 1280,
+    height: 960,
+    alt: { kk: "Сабақ бөлмесі", ru: "Учебный класс" },
+  },
+  {
+    src: "/images/gallery/image4-1280.webp",
+    thumb: "/images/gallery/image4-640.webp",
+    width: 1280,
+    height: 960,
+    alt: { kk: "Кең топ бөлмесі", ru: "Просторное групповое помещение" },
+  },
+];
 
 /* ─────────────────────────────── Документы ─────────────────────────────── */
 /**
